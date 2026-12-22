@@ -1,0 +1,100 @@
+{
+  "deduplication": {
+    "rows_before": 284807,
+    "rows_after": 283726,
+    "duplicates_removed": 1081,
+    "fraud_duplicates_removed": 19,
+    "fraud_before": 492,
+    "fraud_after": 473
+  },
+  "feature_columns": [
+    "V1",
+    "V2",
+    "V3",
+    "V4",
+    "V5",
+    "V6",
+    "V7",
+    "V8",
+    "V9",
+    "V10",
+    "V11",
+    "V12",
+    "V13",
+    "V14",
+    "V15",
+    "V16",
+    "V17",
+    "V18",
+    "V19",
+    "V20",
+    "V21",
+    "V22",
+    "V23",
+    "V24",
+    "V25",
+    "V26",
+    "V27",
+    "V28",
+    "amount_log1p",
+    "amount_is_zero",
+    "time_of_day_sin",
+    "time_of_day_cos"
+  ],
+  "feature_count": 32,
+  "dropped_raw_columns": [
+    "Time",
+    "Amount"
+  ],
+  "stratified_split": {
+    "test_size": 0.2,
+    "random_state": 42,
+    "train_rows": 226980,
+    "train_fraud": 378,
+    "train_fraud_rate_percent": 0.1665,
+    "test_rows": 56746,
+    "test_fraud": 95,
+    "test_fraud_rate_percent": 0.1674,
+    "class_weights_from_train": {
+      "weight_legitimate": 0.500834,
+      "weight_fraud": 300.2381,
+      "scale_pos_weight": 599.4762,
+      "train_positives": 378,
+      "train_negatives": 226602
+    },
+    "leakage_checks": {
+      "identical_rows_in_train_and_test": 0,
+      "scaler_fitted_on": "train only",
+      "scaler_mean_matches_train_mean": true,
+      "scaled_train_mean_abs_max": 0.0,
+      "scaled_train_std_min": 1.0,
+      "scaled_train_std_max": 1.0
+    }
+  },
+  "time_holdout_split": {
+    "cutoff_hours": 36.0,
+    "train_rows": 191528,
+    "train_fraud": 359,
+    "train_fraud_rate_percent": 0.1874,
+    "test_rows": 92198,
+    "test_fraud": 114,
+    "test_fraud_rate_percent": 0.1236,
+    "class_weights_from_train": {
+      "weight_legitimate": 0.500939,
+      "weight_fraud": 266.7521,
+      "scale_pos_weight": 532.5042,
+      "train_positives": 359,
+      "train_negatives": 191169
+    },
+    "leakage_checks": {
+      "identical_rows_in_train_and_test": 0,
+      "scaler_fitted_on": "train only",
+      "scaler_mean_matches_train_mean": true,
+      "scaled_train_mean_abs_max": 0.0,
+      "scaled_train_std_min": 1.0,
+      "scaled_train_std_max": 1.0
+    }
+  },
+  "imbalance_strategy": "Class weights computed from training labels only. No resampling, no SMOTE before splitting, test data untouched.",
+  "scaling": "StandardScaler fitted on training rows only."
+}

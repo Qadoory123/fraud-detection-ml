@@ -1,0 +1,83 @@
+{
+  "class_balance": {
+    "total": 284807,
+    "legitimate": 284315,
+    "fraud": 492,
+    "fraud_rate_percent": 0.1727,
+    "legitimate_per_fraud": 577.9,
+    "always_legitimate_accuracy_percent": 99.8273
+  },
+  "quality": {
+    "rows": 284807,
+    "columns": 31,
+    "missing_values": 0,
+    "infinite_values": 0,
+    "exact_duplicate_rows": 1081,
+    "rows_in_duplicate_groups": 1854,
+    "duplicate_feature_groups_with_conflicting_labels": 0,
+    "constant_columns": []
+  },
+  "amount_and_time": {
+    "legitimate": {
+      "amount_mean": 88.29,
+      "amount_median": 22.0,
+      "amount_p95": 364.41,
+      "amount_max": 25691.16,
+      "amount_zero_count": 1798,
+      "time_min_seconds": 0,
+      "time_max_seconds": 172792
+    },
+    "fraud": {
+      "amount_mean": 122.21,
+      "amount_median": 9.25,
+      "amount_p95": 640.9,
+      "amount_max": 2125.87,
+      "amount_zero_count": 27,
+      "time_min_seconds": 406,
+      "time_max_seconds": 170348
+    },
+    "time_span_hours": 48.0
+  },
+  "hourly": {
+    "hours_covered": 48,
+    "busiest_hour": 21,
+    "busiest_hour_transactions": 9895,
+    "highest_fraud_rate_hour": 26,
+    "highest_fraud_rate_percent": 2.0548,
+    "highest_fraud_rate_hour_fraud_count": 36
+  },
+  "top_separating_features": [
+    {
+      "feature": "V14",
+      "cohens_d": -2.259
+    },
+    {
+      "feature": "V4",
+      "cohens_d": 2.013
+    },
+    {
+      "feature": "V11",
+      "cohens_d": 1.882
+    },
+    {
+      "feature": "V12",
+      "cohens_d": -1.867
+    },
+    {
+      "feature": "V10",
+      "cohens_d": -1.606
+    },
+    {
+      "feature": "V16",
+      "cohens_d": -1.482
+    },
+    {
+      "feature": "V3",
+      "cohens_d": -1.373
+    },
+    {
+      "feature": "V17",
+      "cohens_d": -1.347
+    }
+  ]
+}
