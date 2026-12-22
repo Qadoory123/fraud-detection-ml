@@ -1,0 +1,22 @@
+# Downloaded dataset (fetched by src/data.py, see data/SOURCES.md)
+data/raw/
+
+# Trained model artefacts
+models/
+*.pkl
+*.joblib
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+
+# Secrets and local config
+.env
+
+# OS and editor
+.DS_Store
+.idea/
+.vscode/
