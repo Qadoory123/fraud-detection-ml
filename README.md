@@ -5,10 +5,12 @@ the two things that make fraud detection hard: extreme class imbalance
 and evaluation that does not leak. Fully free: open data, open source
 libraries, no paid APIs.
 
-**Status: in progress.** Data loading, exploratory analysis and the
-preprocessing protocol are done and reproducible from this repo.
-Models, evaluation and a live demo are next, in that order. No model
-has been trained yet, so there are no performance numbers to report.
+**Status: in progress.** Data loading, exploratory analysis, the
+preprocessing protocol and model selection by cross-validation are
+done and reproducible from this repo. Final evaluation on the
+untouched test set and time holdout, then a live demo, are next, in
+that order. The only performance numbers so far are cross-validation
+estimates from inside the training set, labelled as such below.
 
 ## The problem in one number
 
@@ -101,6 +103,35 @@ Full reasoning is in [docs/preprocessing.md](docs/preprocessing.md).
 Design decisions and pitfalls are written up in
 [docs/research.md](docs/research.md).
 
+## Models and cross-validation
+
+Measured by `python -m src.models` and stored in
+[reports/model_cv_summary.json](reports/model_cv_summary.json).
+Full reasoning is in [docs/models.md](docs/models.md).
+
+Four candidates were compared with 5-fold stratified cross-validation
+inside the training set only (226,980 rows, 378 fraud). The test set
+and time holdout were not touched. Selection metric is mean PR-AUC
+(average precision), because at a 0.17% fraud rate accuracy and
+ROC-AUC both flatter a model. Each model ran one fixed configuration,
+with class weights for the imbalance and no resampling.
+
+| Model | CV PR-AUC | CV ROC-AUC | Precision @0.5 | Recall @0.5 |
+|---|---|---|---|---|
+| Dummy (prior) | 0.0017 | 0.500 | 0.000 | 0.000 |
+| Logistic regression | 0.739 +/- 0.025 | 0.979 | 0.058 | 0.907 |
+| Random forest | 0.834 +/- 0.036 | 0.960 | 0.922 | 0.770 |
+| Histogram gradient boosting | **0.853 +/- 0.032** | 0.977 | 0.927 | 0.825 |
+
+Histogram gradient boosting was selected and refitted on the full
+training set. Two honest caveats: its lead over random forest (0.019)
+is smaller than the fold-to-fold noise, so the data does not prove it
+better, and a best-of-four cross-validation number is slightly
+optimistic. Final numbers come from the untouched test set and time
+holdout. Note also that logistic regression has the best ROC-AUC and
+the worst PR-AUC of the real models, which is exactly why PR-AUC is
+the selection metric here.
+
 ## Run it
 
 ```bash
@@ -109,7 +140,13 @@ source .venv/bin/activate
 pip install -r requirements.txt
 python -m src.eda
 python -m src.preprocess
+python -m src.models
 ```
+
+`python -m src.models` runs the full cross-validation. The random
+forest folds are the slow part, so expect several minutes. It writes
+the measured summary to `reports/model_cv_summary.json` and the
+fitted selected model to `models/` (gitignored).
 
 The first run downloads the dataset (about 73 MB) into `data/raw/`.
 Tests use a small synthetic frame and need no download:
