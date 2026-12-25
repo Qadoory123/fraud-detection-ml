@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fraud Detection with Machine Learning: live demo</title>
+<style>
+  :root { color-scheme: light dark; }
+  body { font-family: system-ui, sans-serif; margin: 0 auto; max-width: 860px; padding: 24px 16px 48px; line-height: 1.5; }
+  h1 { font-size: 1.6rem; margin-bottom: 4px; }
+  .sub { opacity: .8; margin-top: 0; }
+  .card { border: 1px solid #8884; border-radius: 12px; padding: 16px; margin: 16px 0; }
+  .presets { display: flex; flex-wrap: wrap; gap: 8px; }
+  button { font: inherit; padding: 8px 14px; border-radius: 8px; border: 1px solid #8888; background: transparent; cursor: pointer; }
+  button:hover { border-color: currentColor; }
+  button.primary { font-weight: 600; }
+  .row { display: flex; flex-wrap: wrap; gap: 16px; margin: 12px 0; }
+  label { display: block; font-size: .9rem; }
+  input[type=number] { width: 130px; padding: 6px; font: inherit; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 8px; }
+  .grid input { width: 100%; box-sizing: border-box; }
+  .gauge { position: relative; height: 18px; border: 1px solid #8888; border-radius: 9px; margin: 10px 0 4px; overflow: hidden; }
+  .fill { height: 100%; width: 0%; background: #c0392b; transition: width .3s; }
+  .threshold-mark { position: absolute; top: 0; bottom: 0; width: 2px; background: currentColor; }
+  .scale { display: flex; justify-content: space-between; font-size: .8rem; opacity: .75; }
+  .verdict { font-size: 1.15rem; font-weight: 600; }
+  .alert { color: #c0392b; }
+  .ok { color: #1e8449; }
+  .small { font-size: .9rem; opacity: .85; }
+  details { margin-top: 12px; }
+  summary { cursor: pointer; }
+</style>
+</head>
+<body>
+<h1>Fraud Detection with Machine Learning</h1>
+<p class="sub">Live demo of a histogram gradient boosting classifier trained on the
+ULB/Worldline credit card fraud dataset (284,807 transactions, 0.17% fraud).
+Measured on the untouched test set: PR-AUC 0.826, and at the alert threshold
+below it caught 72 of 95 fraud with 2 false alerts.</p>
+
+<div class="card">
+  <p><strong>Try an example pattern.</strong> The examples are class medians from
+  the training set, not real transactions. You can then edit any value and
+  score again.</p>
+  <div class="presets" id="presets"></div>
+  <p class="small" id="preset-desc"></p>
+  <div class="row">
+    <div><label for="amount">Amount</label>
+      <input type="number" id="amount" min="0" step="0.01" value="22"></div>
+    <div><label for="hour">Hour of day (0 to 24, relative to dataset start)</label>
+      <input type="number" id="hour" min="0" max="24" step="0.1" value="12"></div>
+  </div>
+  <details>
+    <summary>Anonymised features V1 to V28 (PCA components)</summary>
+    <p class="small">These are the dataset's anonymised inputs. There is no way to
+    turn a real bank transaction into them, which is the main limit of this demo:
+    it scores patterns in this feature space only.</p>
+    <div class="grid" id="features"></div>
+  </details>
+  <p><button class="primary" id="score-btn">Score transaction</button></p>
+  <div id="result" hidden>
+    <p class="verdict" id="verdict"></p>
+    <div class="gauge"><div class="fill" id="fill"></div>
+      <div class="threshold-mark" id="threshold-mark"></div></div>
+    <div class="scale"><span>score 0</span><span id="threshold-label"></span><span>1</span></div>
+    <p id="score-line"></p>
+    <p class="small" id="interpretation"></p>
+  </div>
+  <p class="small" id="error" role="alert"></p>
+</div>
+
+<div class="card">
+  <p><strong>Honest limits.</strong> Trained on two days of European card
+  transactions from September 2013, so it says nothing about present-day fraud.
+  The score is not a calibrated probability: class-weighted training pushes
+  scores towards 0 and 1, and about a quarter of test fraud scored below the
+  alert threshold. The threshold (0.873) was fixed from out-of-fold training
+  predictions before the test set was touched. Nothing you enter is stored.
+  The free server may take up to a minute to wake up on the first request.</p>
+  <p class="small">Code, methodology, figures and full evaluation:
+  <a href="https://github.com/Qadoory123/fraud-detection-ml">github.com/Qadoory123/fraud-detection-ml</a></p>
+</div>
+
+<script>
+const featureNames = Array.from({length: 28}, (_, i) => "V" + (i + 1));
+const featuresDiv = document.getElementById("features");
+for (const name of featureNames) {
+  const wrap = document.createElement("div");
+  wrap.innerHTML = `<label for="${name}">${name}</label>
+    <input type="number" id="${name}" step="0.0001" value="0">`;
+  featuresDiv.appendChild(wrap);
+}
+
+function fillForm(tx) {
+  document.getElementById("amount").value = tx.Amount;
+  document.getElementById("hour").value = (tx.Time % 86400 / 3600).toFixed(2);
+  for (const name of featureNames) document.getElementById(name).value = tx[name];
+}
+
+async function loadPresets() {
+  const res = await fetch("/api/model");
+  const data = await res.json();
+  const box = document.getElementById("presets");
+  for (const preset of data.presets) {
+    const btn = document.createElement("button");
+    btn.textContent = preset.label;
+    btn.onclick = () => {
+      fillForm(preset.transaction);
+      document.getElementById("preset-desc").textContent = preset.description;
+      score();
+    };
+    box.appendChild(btn);
+  }
+  if (data.presets.length) fillForm(data.presets[0].transaction);
+}
+
+async function score() {
+  const error = document.getElementById("error");
+  error.textContent = "";
+  const tx = {
+    Time: Number(document.getElementById("hour").value) * 3600,
+    Amount: Number(document.getElementById("amount").value),
+  };
+  for (const name of featureNames) tx[name] = Number(document.getElementById(name).value);
+  let res;
+  try {
+    res = await fetch("/api/score", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify(tx),
+    });
+  } catch (e) {
+    error.textContent = "Could not reach the server. It may still be waking up; try again in a few seconds.";
+    return;
+  }
+  if (!res.ok) {
+    error.textContent = "The server rejected those values (status " + res.status + "). Check for empty or out-of-range fields.";
+    return;
+  }
+  const data = await res.json();
+  document.getElementById("result").hidden = false;
+  const verdict = document.getElementById("verdict");
+  verdict.textContent = data.alert ? "Alert: likely fraud pattern" : "No alert";
+  verdict.className = "verdict " + (data.alert ? "alert" : "ok");
+  document.getElementById("fill").style.width = (data.fraud_score * 100).toFixed(2) + "%";
+  document.getElementById("threshold-mark").style.left = (data.threshold * 100) + "%";
+  document.getElementById("threshold-label").textContent = "alert threshold " + data.threshold;
+  document.getElementById("score-line").textContent =
+    "Fraud score " + data.fraud_score.toFixed(6) + " against a fixed alert threshold of " + data.threshold + ".";
+  document.getElementById("interpretation").textContent = data.interpretation;
+}
+
+document.getElementById("score-btn").onclick = score;
+loadPresets();
+</script>
+</body>
+</html>
