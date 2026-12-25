@@ -6,11 +6,11 @@ and evaluation that does not leak. Fully free: open data, open source
 libraries, no paid APIs.
 
 **Status: in progress.** Data loading, exploratory analysis, the
-preprocessing protocol, model selection by cross-validation and final
-evaluation on the untouched test set and time holdout are done and
-reproducible from this repo. A live demo is next. Cross-validation
-numbers below are labelled as selection estimates; the final
-evaluation section holds the measured test results.
+preprocessing protocol, model selection by cross-validation, final
+evaluation on the untouched test set and time holdout, and a live
+demo of the fitted model are done and reproducible from this repo.
+Cross-validation numbers below are labelled as selection estimates;
+the final evaluation section holds the measured test results.
 
 ## The problem in one number
 
@@ -181,6 +181,39 @@ cost of a false alert, which this dataset does not contain.
 ![Threshold trade-off](figures/threshold_analysis.png)
 
 ![Permutation importance](figures/permutation_importance.png)
+
+## Live demo
+
+A small FastAPI service scores one transaction at a time with the
+fitted model, against the fixed 0.873 alert threshold. The page
+starts from three example patterns (class medians from the training
+set, plus their synthetic midpoint; no individual dataset row is
+included) and lets you edit the amount, hour and anonymised
+`V1` to `V28` values. Measured preset scores: legitimate median
+0.000000 (no alert), halfway mix 0.943433 (alert), fraud median
+1.000000 (alert). Nothing submitted is stored.
+
+The honest limit is the feature space: the demo scores patterns in
+this dataset's anonymised PCA components, and there is no way to turn
+a real bank transaction into them, so it demonstrates the trained
+model rather than checking real transactions. The score is also not
+a calibrated probability, for the reasons in the evaluation section.
+Design, model provenance and limits are in
+[docs/demo.md](docs/demo.md).
+
+Run it locally:
+
+```bash
+pip install -r requirements-demo.txt
+uvicorn src.web:app --reload
+```
+
+Then open http://127.0.0.1:8000. The demo uses a slim dependency set
+with scikit-learn pinned to the version the committed model
+(`demo/model.joblib`, SHA-256 in `demo/model_card.json`) was fitted
+with. Deployment is a free Render web service defined in
+`render.yaml`; the free tier sleeps when idle, so the first request
+can take up to about a minute.
 
 ## Run it
 
