@@ -1,0 +1,26 @@
+{
+  "model": "histogram gradient boosting (scikit-learn pipeline)",
+  "selected_by": "5-fold stratified cross-validation inside the training set, mean PR-AUC (reports/model_cv_summary.json)",
+  "trained_on": {
+    "rows": 226980,
+    "fraud_rows": 378,
+    "split": "stratified 80/20, seed 42, duplicates removed first"
+  },
+  "alert_threshold": 0.872899,
+  "threshold_source": "best F1 on out-of-fold probabilities inside the training set, fixed before test evaluation",
+  "measured_test_results": {
+    "stratified_test_pr_auc": 0.825609,
+    "stratified_test_roc_auc": 0.975211,
+    "time_holdout_pr_auc": 0.794398,
+    "time_holdout_roc_auc": 0.968604
+  },
+  "scikit_learn_version": "1.10.0",
+  "model_file": "demo/model.joblib",
+  "model_sha256": "c30c9fe9794100a1a777783dc890963b26fae9bc76b00bb54c2b6d25604d3bc7",
+  "presets_source": "class medians over the training set only; no individual dataset row is included",
+  "limitations": [
+    "Scores transactions only in this dataset's anonymised PCA feature space (V1 to V28), not raw transactions from a real bank.",
+    "Trained on two days of European card transactions from September 2013; says nothing about present-day fraud.",
+    "The score is not a calibrated probability: class-weighted training makes scores pile up near 0 and 1."
+  ]
+}
