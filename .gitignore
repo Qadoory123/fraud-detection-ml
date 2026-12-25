@@ -5,6 +5,9 @@ data/raw/
 models/
 *.pkl
 *.joblib
+# The one committed model: the fitted demo model, with provenance and
+# SHA-256 in demo/model_card.json (see docs/demo.md)
+!demo/model.joblib
 
 # Python
 __pycache__/
