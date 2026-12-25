@@ -6,11 +6,11 @@ and evaluation that does not leak. Fully free: open data, open source
 libraries, no paid APIs.
 
 **Status: in progress.** Data loading, exploratory analysis, the
-preprocessing protocol and model selection by cross-validation are
-done and reproducible from this repo. Final evaluation on the
-untouched test set and time holdout, then a live demo, are next, in
-that order. The only performance numbers so far are cross-validation
-estimates from inside the training set, labelled as such below.
+preprocessing protocol, model selection by cross-validation and final
+evaluation on the untouched test set and time holdout are done and
+reproducible from this repo. A live demo is next. Cross-validation
+numbers below are labelled as selection estimates; the final
+evaluation section holds the measured test results.
 
 ## The problem in one number
 
@@ -127,10 +127,60 @@ Histogram gradient boosting was selected and refitted on the full
 training set. Two honest caveats: its lead over random forest (0.019)
 is smaller than the fold-to-fold noise, so the data does not prove it
 better, and a best-of-four cross-validation number is slightly
-optimistic. Final numbers come from the untouched test set and time
-holdout. Note also that logistic regression has the best ROC-AUC and
-the worst PR-AUC of the real models, which is exactly why PR-AUC is
-the selection metric here.
+optimistic. Final numbers from the untouched test set and time
+holdout are in the next section. Note also that logistic regression
+has the best ROC-AUC and the worst PR-AUC of the real models, which
+is exactly why PR-AUC is the selection metric here.
+
+## Final evaluation
+
+Measured by `python -m src.evaluate` and stored in
+[reports/evaluation_summary.json](reports/evaluation_summary.json).
+Full reasoning, calibration, error analysis and limits are in
+[docs/evaluation.md](docs/evaluation.md).
+
+The selected histogram gradient boosting model was refitted on the
+training set and evaluated once on the untouched stratified test set.
+The time holdout refits the same configuration on the first 36 hours
+only and evaluates on the final 12 hours, since the stratified model
+has seen rows from those hours. Alert thresholds were fixed from
+out-of-fold probabilities inside the training set before either
+evaluation set was touched: the best-F1 threshold is 0.873. Only the
+selected model was scored on test data, so the test set was not used
+to pick a winner. Intervals are stratified bootstrap 95% confidence
+intervals, because the evaluation sets hold only 95 and 114 fraud
+rows.
+
+| Evaluation set | PR-AUC (95% CI) | ROC-AUC | Precision | Recall | F1 |
+|---|---|---|---|---|---|
+| Stratified test (56,746 rows, 95 fraud) | 0.826 (0.748 to 0.898) | 0.975 | 0.973 | 0.758 | 0.852 |
+| Time holdout, final 12h (92,198 rows, 114 fraud) | 0.794 (0.726 to 0.860) | 0.969 | 0.942 | 0.711 | 0.810 |
+
+Precision, recall and F1 are at the chosen 0.873 threshold. In plain
+counts that is 72 of 95 fraud caught with 2 false alerts on the
+stratified test, and 81 of 114 caught with 5 false alerts on the
+time holdout: 0.35 and 0.54 false alerts per 10,000 legitimate
+transactions.
+
+Three honest readings. The test PR-AUC sits below the
+cross-validation estimate (0.853), as expected for a best-of-four
+selection number, and its interval contains that estimate.
+Predicting the final 12 hours from the first 36 is harder than the
+random split, though the intervals overlap. And recall past about
+0.83 is expensive: the remaining fraud scores near zero among
+legitimate transactions, so forcing 0.90 recall on out-of-fold data
+needed a threshold of 3.8e-07 at precision 0.099, which on the test
+set meant 1,052 false alerts and still only 0.874 recall. Choosing
+a real operating point needs the cost of a missed fraud against the
+cost of a false alert, which this dataset does not contain.
+
+![Precision-recall and ROC curves](figures/evaluation_curves.png)
+
+![Confusion matrices](figures/confusion_matrices.png)
+
+![Threshold trade-off](figures/threshold_analysis.png)
+
+![Permutation importance](figures/permutation_importance.png)
 
 ## Run it
 
@@ -141,12 +191,17 @@ pip install -r requirements.txt
 python -m src.eda
 python -m src.preprocess
 python -m src.models
+python -m src.evaluate
 ```
 
 `python -m src.models` runs the full cross-validation. The random
 forest folds are the slow part, so expect several minutes. It writes
 the measured summary to `reports/model_cv_summary.json` and the
 fitted selected model to `models/` (gitignored).
+`python -m src.evaluate` recomputes the selected model's out-of-fold
+probabilities, refits it, and writes
+`reports/evaluation_summary.json` plus the evaluation figures; expect
+a few minutes.
 
 The first run downloads the dataset (about 73 MB) into `data/raw/`.
 Tests use a small synthetic frame and need no download:
