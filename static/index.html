@@ -34,13 +34,14 @@
 <body>
 <h1>Fraud Detection with Machine Learning</h1>
 <p class="sub">Live demo of a histogram gradient boosting classifier trained on the
-ULB/Worldline credit card fraud dataset (284,807 transactions, 0.17% fraud).
+ULB/Worldline credit card fraud dataset: European cardholders, two days in September 2013, 284,807 transactions, 0.17% fraud.
 Measured on the untouched test set: PR-AUC 0.826, and at the alert threshold
 below it caught 72 of 95 fraud with 2 false alerts.</p>
 
 <div class="card">
   <p><strong>Try an example pattern.</strong> The examples are class medians from
-  the training set, not real transactions. You can then edit any value and
+  the training set, not real transactions. Scores pile up at exactly 0 and 1;
+  read them as a ranking against the alert line, not as percentages. You can then edit any value and
   score again.</p>
   <div class="presets" id="presets"></div>
   <p class="small" id="preset-desc"></p>
