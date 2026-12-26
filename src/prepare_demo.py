@@ -77,7 +77,9 @@ def build_presets(split) -> list[dict]:
             "label": "Halfway between the patterns",
             "description": (
                 "Synthetic midpoint between the legitimate and fraud "
-                "medians. Not a real transaction."
+                "medians. Not a real transaction, and it still alerts: "
+                "the decision boundary sits much closer to the "
+                "legitimate pattern than this midpoint."
             ),
             "transaction": feature_vector_to_transaction(halfway),
         },
