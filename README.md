@@ -5,12 +5,21 @@ the two things that make fraud detection hard: extreme class imbalance
 and evaluation that does not leak. Fully free: open data, open source
 libraries, no paid APIs.
 
-**Status: in progress.** Data loading, exploratory analysis, the
+**Status: complete.** Data loading, exploratory analysis, the
 preprocessing protocol, model selection by cross-validation, final
-evaluation on the untouched test set and time holdout, and a live
-demo of the fitted model are done and reproducible from this repo.
+evaluation on the untouched test set and time holdout, a
+cost-sensitive reading of the alert threshold, and a live demo of
+the fitted model are done and reproducible from this repo.
 Cross-validation numbers below are labelled as selection estimates;
 the final evaluation section holds the measured test results.
+
+> **Read this first:** the data is real but old and anonymised.
+> European cardholder transactions over **two days in September
+> 2013**, with features `V1` to `V28` as PCA components. Results
+> describe that dataset, not present-day fraud, and the model
+> cannot score a real bank transaction. [docs/limitations.md](docs/limitations.md)
+> collects every weak point, including the newer datasets checked
+> and why they were not used.
 
 ## The problem in one number
 
@@ -182,6 +191,34 @@ cost of a false alert, which this dataset does not contain.
 
 ![Permutation importance](figures/permutation_importance.png)
 
+## Limitations and what a threshold costs
+
+The full audit is in [docs/limitations.md](docs/limitations.md). The
+short version:
+
+- **Old, narrow, anonymised data.** Two days in September 2013, one
+  European card portfolio, PCA features with no real-world meaning,
+  and no external validation set. Newer options were checked:
+  IEEE-CIS (real, 2017 to 2018, but competition terms and Kaggle
+  sign-in), Sparkov and IBM TabFormer (readable features but fully
+  synthetic, so their metrics would say nothing about real fraud).
+  No newer real, openly licensed card-fraud dataset exists to switch
+  to, which is why this one stays, with its limits stated.
+- **Selection and scores.** The winning margin over random forest
+  (0.019 PR-AUC) is within fold noise, each model ran one fixed
+  configuration with no tuning, and scores are bimodal rather than
+  calibrated probabilities: 99.83% of test rows score below 0.001.
+- **Recall has a price.** At the chosen threshold 23 of 95 test
+  fraud are missed. `python -m src.cost_analysis` prices the
+  measured thresholds in false-alert units
+  ([reports/cost_analysis_summary.json](reports/cost_analysis_summary.json)):
+  on out-of-fold training counts, the plain 0.5 threshold is cheaper
+  than the best-F1 threshold once a missed fraud costs more than
+  1.75 false alerts, and the high-recall threshold only pays above
+  about 94x (about 106x against 0.5), while raising roughly 170
+  times as many alerts. F1 alone hides that choice; the real ratio
+  is a business number this dataset does not contain.
+
 ## Live demo
 
 **Live demo:** https://fraud-detection-ml-pn8n.onrender.com
@@ -227,6 +264,7 @@ python -m src.eda
 python -m src.preprocess
 python -m src.models
 python -m src.evaluate
+python -m src.cost_analysis
 ```
 
 `python -m src.models` runs the full cross-validation. The random
@@ -238,8 +276,13 @@ probabilities, refits it, and writes
 `reports/evaluation_summary.json` plus the evaluation figures; expect
 a few minutes.
 
+`python -m src.cost_analysis` needs no download: it prices the
+measured thresholds from `reports/evaluation_summary.json` and
+writes `reports/cost_analysis_summary.json`.
+
 The first run downloads the dataset (about 73 MB) into `data/raw/`.
-Tests use a small synthetic frame and need no download:
+Tests use a small synthetic frame and need no download, and run in
+CI on every push (`.github/workflows/tests.yml`):
 
 ```bash
 pip install -r requirements-dev.txt
