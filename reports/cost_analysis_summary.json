@@ -1,0 +1,248 @@
+{
+  "source": "reports/evaluation_summary.json (measured counts only; no new modelling, no raw data)",
+  "cost_model": "total cost = false_positives + ratio * false_negatives, in false-alert units; ratio = cost of one missed fraud / cost of one false alert",
+  "cost_ratios": [
+    1,
+    5,
+    10,
+    20,
+    50,
+    100,
+    500
+  ],
+  "reading": "Out-of-fold rows are the basis for choosing a threshold. Test and time holdout rows describe what the same choice would have cost there; they must not be used to re-choose.",
+  "out_of_fold_training": {
+    "counts": {
+      "best_f1": {
+        "threshold": 0.872899,
+        "true_positives": 308,
+        "false_positives": 18,
+        "false_negatives": 70,
+        "precision": 0.944785,
+        "recall": 0.814815
+      },
+      "default_0.5": {
+        "threshold": 0.5,
+        "true_positives": 312,
+        "false_positives": 25,
+        "false_negatives": 66,
+        "precision": 0.925816,
+        "recall": 0.825397
+      },
+      "high_recall": {
+        "threshold": 3.81324e-07,
+        "true_positives": 341,
+        "false_positives": 3107,
+        "false_negatives": 37,
+        "precision": 0.098898,
+        "recall": 0.902116
+      }
+    },
+    "total_cost_in_false_alert_units": {
+      "best_f1": {
+        "1": 88,
+        "5": 368,
+        "10": 718,
+        "20": 1418,
+        "50": 3518,
+        "100": 7018,
+        "500": 35018
+      },
+      "default_0.5": {
+        "1": 91,
+        "5": 355,
+        "10": 685,
+        "20": 1345,
+        "50": 3325,
+        "100": 6625,
+        "500": 33025
+      },
+      "high_recall": {
+        "1": 3144,
+        "5": 3292,
+        "10": 3477,
+        "20": 3847,
+        "50": 4957,
+        "100": 6807,
+        "500": 21607
+      }
+    },
+    "cheapest_threshold_by_cost_ratio": {
+      "1": "best_f1",
+      "5": "default_0.5",
+      "10": "default_0.5",
+      "20": "default_0.5",
+      "50": "default_0.5",
+      "100": "default_0.5",
+      "500": "high_recall"
+    },
+    "break_even_ratios": {
+      "default_0.5_vs_best_f1": 1.75,
+      "high_recall_vs_best_f1": 93.60606060606061
+    }
+  },
+  "stratified_test": {
+    "counts": {
+      "best_f1": {
+        "threshold": 0.872899,
+        "true_positives": 72,
+        "false_positives": 2,
+        "false_negatives": 23,
+        "precision": 0.972973,
+        "recall": 0.757895
+      },
+      "default_0.5": {
+        "threshold": 0.5,
+        "true_positives": 73,
+        "false_positives": 3,
+        "false_negatives": 22,
+        "precision": 0.960526,
+        "recall": 0.768421
+      },
+      "high_recall": {
+        "threshold": 3.81324e-07,
+        "true_positives": 83,
+        "false_positives": 1052,
+        "false_negatives": 12,
+        "precision": 0.073128,
+        "recall": 0.873684
+      }
+    },
+    "total_cost_in_false_alert_units": {
+      "best_f1": {
+        "1": 25,
+        "5": 117,
+        "10": 232,
+        "20": 462,
+        "50": 1152,
+        "100": 2302,
+        "500": 11502
+      },
+      "default_0.5": {
+        "1": 25,
+        "5": 113,
+        "10": 223,
+        "20": 443,
+        "50": 1103,
+        "100": 2203,
+        "500": 11003
+      },
+      "high_recall": {
+        "1": 1064,
+        "5": 1112,
+        "10": 1172,
+        "20": 1292,
+        "50": 1652,
+        "100": 2252,
+        "500": 7052
+      }
+    },
+    "cheapest_threshold_by_cost_ratio": {
+      "1": "best_f1",
+      "5": "default_0.5",
+      "10": "default_0.5",
+      "20": "default_0.5",
+      "50": "default_0.5",
+      "100": "default_0.5",
+      "500": "high_recall"
+    },
+    "break_even_ratios": {
+      "default_0.5_vs_best_f1": 1.0,
+      "high_recall_vs_best_f1": 95.45454545454545
+    }
+  },
+  "time_holdout": {
+    "counts": {
+      "best_f1": {
+        "threshold": 0.872899,
+        "true_positives": 81,
+        "false_positives": 5,
+        "false_negatives": 33,
+        "precision": 0.94186,
+        "recall": 0.710526
+      },
+      "default_0.5": {
+        "threshold": 0.5,
+        "true_positives": 83,
+        "false_positives": 6,
+        "false_negatives": 31,
+        "precision": 0.932584,
+        "recall": 0.72807
+      },
+      "high_recall": {
+        "threshold": 3.81324e-07,
+        "true_positives": 100,
+        "false_positives": 3632,
+        "false_negatives": 14,
+        "precision": 0.026795,
+        "recall": 0.877193
+      }
+    },
+    "total_cost_in_false_alert_units": {
+      "best_f1": {
+        "1": 38,
+        "5": 170,
+        "10": 335,
+        "20": 665,
+        "50": 1655,
+        "100": 3305,
+        "500": 16505
+      },
+      "default_0.5": {
+        "1": 37,
+        "5": 161,
+        "10": 316,
+        "20": 626,
+        "50": 1556,
+        "100": 3106,
+        "500": 15506
+      },
+      "high_recall": {
+        "1": 3646,
+        "5": 3702,
+        "10": 3772,
+        "20": 3912,
+        "50": 4332,
+        "100": 5032,
+        "500": 10632
+      }
+    },
+    "cheapest_threshold_by_cost_ratio": {
+      "1": "default_0.5",
+      "5": "default_0.5",
+      "10": "default_0.5",
+      "20": "default_0.5",
+      "50": "default_0.5",
+      "100": "default_0.5",
+      "500": "high_recall"
+    },
+    "break_even_ratios": {
+      "default_0.5_vs_best_f1": 0.5,
+      "high_recall_vs_best_f1": 190.89473684210526
+    }
+  },
+  "calibration": {
+    "stratified_test": {
+      "rows": 56746,
+      "fraud": 95,
+      "share_scoring_below_0.001_percent": 99.8326,
+      "share_scoring_above_0.9_percent": 0.1304,
+      "brier_score": 0.000429,
+      "brier_score_always_predict_prevalence": 0.001671,
+      "expected_calibration_error": 0.000431,
+      "mean_predicted_probability": 0.001344,
+      "observed_fraud_rate": 0.001674
+    },
+    "time_holdout": {
+      "rows": 92198,
+      "fraud": 114,
+      "share_scoring_below_0.001_percent": 99.8568,
+      "share_scoring_above_0.9_percent": 0.0922,
+      "brier_score": 0.000382,
+      "brier_score_always_predict_prevalence": 0.001235,
+      "expected_calibration_error": 0.000382,
+      "mean_predicted_probability": 0.000997,
+      "observed_fraud_rate": 0.001236
+    }
+  }
+}
