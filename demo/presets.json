@@ -41,7 +41,7 @@
   {
     "id": "halfway_mix",
     "label": "Halfway between the patterns",
-    "description": "Synthetic midpoint between the legitimate and fraud medians. Not a real transaction.",
+    "description": "Synthetic midpoint between the legitimate and fraud medians. Not a real transaction, and it still alerts: the decision boundary sits much closer to the legitimate pattern than this midpoint.",
     "transaction": {
       "V1": -1.125923,
       "V2": 1.355409,
