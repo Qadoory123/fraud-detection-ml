@@ -20,7 +20,14 @@ import pytest
 from fastapi.testclient import TestClient
 
 from src.preprocess import add_features
-from src.scoring import ALERT_THRESHOLD, build_features, load_model, score_transaction
+from src.scoring import (
+    ALERT_THRESHOLD,
+    RAW_ALERT_THRESHOLD,
+    build_features,
+    calibrate_score,
+    load_model,
+    score_transaction,
+)
 from src.web import create_app
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
@@ -87,7 +94,8 @@ def test_model_card_matches_committed_model(client):
     card = data["model_card"]
     digest = hashlib.sha256((DEMO_DIR / "model.joblib").read_bytes()).hexdigest()
     assert card["model_sha256"] == digest
-    assert card["alert_threshold"] == ALERT_THRESHOLD
+    assert card["alert_threshold"] == pytest.approx(ALERT_THRESHOLD, abs=1e-6)
+    assert card["calibration"]["method"].startswith("Platt")
     assert card["trained_on"]["rows"] == 226_980
     assert len(data["presets"]) == 3
 
@@ -132,3 +140,12 @@ def test_scoring_module_agrees_with_api(client):
     via_api = client.post("/api/score", json=transaction).json()
     assert via_api["fraud_score"] == pytest.approx(direct["fraud_score"], abs=1e-12)
     assert via_api["alert"] is direct["alert"]
+
+
+def test_calibration_maps_threshold_and_preserves_alerts():
+    assert ALERT_THRESHOLD == calibrate_score(RAW_ALERT_THRESHOLD)
+    assert calibrate_score(0.0) < calibrate_score(0.5) < calibrate_score(1.0)
+    for raw in (0.0, 0.1, RAW_ALERT_THRESHOLD, 0.99, 1.0):
+        assert (calibrate_score(raw) >= ALERT_THRESHOLD) == (
+            raw >= RAW_ALERT_THRESHOLD
+        )
