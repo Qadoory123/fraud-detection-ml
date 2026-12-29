@@ -2,9 +2,14 @@
 
 The demo is a small FastAPI service (`src/web.py`) with a single-page
 UI (`static/index.html`). It scores one transaction at a time with the
-selected histogram gradient boosting model and compares the score
-with the alert threshold fixed before test evaluation (0.873, see
-[docs/evaluation.md](evaluation.md)). Nothing submitted is stored.
+selected histogram gradient boosting model, passes the raw score
+through Platt calibration fitted on out-of-fold training scores,
+and compares it with the alert threshold fixed before test
+evaluation (raw 0.873, calibrated 0.685; see
+[docs/evaluation.md](evaluation.md) and
+[docs/strengthening.md](strengthening.md)). Alert decisions are
+identical to the evaluated raw-score rule. Nothing submitted is
+stored.
 
 ## Routes
 
@@ -41,8 +46,8 @@ synthetic midpoint), written by `src/prepare_demo.py` to
 `demo/presets.json` with their measured scores. No individual dataset
 row is included, and the test set is never used, so the demo does
 not redistribute the dataset or peek at evaluation data. Measured
-preset scores: legitimate median 0.000000 (no alert), halfway mix
-0.943433 (alert), fraud median 1.000000 (alert). The halfway mix
+preset scores: legitimate median 0.000468 (no alert), halfway mix
+0.759995 (alert), fraud median 0.999814 (alert). The halfway mix
 alerting is itself informative: the class-weighted model pushes
 scores towards 0 and 1, so even a midpoint pattern lands far above
 the threshold.
@@ -63,9 +68,10 @@ quietly score a different feature space from the one evaluated.
   the trained model, not a usable fraud checker.
 - Trained on two days of European card transactions from September
   2013; it says nothing about present-day fraud.
-- The score is not a calibrated probability. Class-weighted training
-  makes scores pile up near 0 and 1, and about a quarter of test
-  fraud scored below the alert threshold (recall 0.758 at 0.873).
+- The returned score is Platt-calibrated on out-of-fold training
+  scores (raw scores pile up near 0 and 1 from class-weighted
+  training), and about a quarter of test fraud scored below the
+  alert threshold (recall 0.758 at raw 0.873).
 - The free hosting tier sleeps when idle, so the first request can
   take up to about a minute.
 

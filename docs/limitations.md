@@ -51,23 +51,29 @@ prettier features and meaningless metrics.
 
 - **Model selection is not settled.** Histogram gradient boosting led
   random forest by 0.019 mean CV PR-AUC, less than the fold-to-fold
-  noise (+/- 0.032 and +/- 0.036). Each candidate ran one fixed
-  configuration with no hyperparameter tuning, so a tuned random
-  forest or logistic regression might close the gap. The test set was
-  used once, for the selected model only.
+  noise (+/- 0.032 and +/- 0.036). Nested tuning of the winner over
+  8 configurations found no real gain over its fixed configuration
+  (outer-fold 0.853 against 0.852, paired difference +0.0007 with
+  standard error 0.0029; see docs/strengthening.md), but a tuned
+  random forest or logistic regression was not tried. The test set
+  was used once, for the selected model only. Repeated CV under
+  four split seeds gives means from 0.852 to 0.860, so the reported
+  estimate is not a lucky seed.
 - **Recall is 0.758 at the chosen threshold.** 23 of 95 test fraud
   (and 33 of 114 in the time holdout) score below the alert line.
   Forcing recall up collapses precision: the high-recall threshold
   catches 83 of 95 test fraud but raises 1,052 false alerts.
-- **Scores are not calibrated probabilities.** Class-weighted
-  training pushes scores to the extremes: 99.83% of test rows score
-  below 0.001 and 0.13% above 0.9, which is why the demo presets
-  score exactly 0.000000 and 1.000000. The Brier score (0.000429)
-  beats always predicting the prevalence (0.001671) and mean
-  predicted probability (0.00134) is near the observed rate
-  (0.00167), but middle scores rest on single-digit bin counts. Read
-  a score as a ranking with an alert line, not as a percentage.
-- **The halfway demo preset alerts (0.943433).** It is a synthetic
+- **Raw scores are not calibrated probabilities.** Class-weighted
+  training pushes them to the extremes: 99.83% of test rows score
+  below 0.001 and 0.13% above 0.9. The demo therefore returns
+  Platt-calibrated scores fitted on out-of-fold training data:
+  cross-fitted log loss roughly halves (0.005194 to 0.002573),
+  Brier improves slightly (0.000381 to 0.000379), ranking and alert
+  decisions are unchanged, and the threshold maps from raw 0.873
+  to calibrated 0.685. Middle scores still rest on small counts,
+  so read a score as a better-scaled ranking with an alert line,
+  not as an exact percentage.
+- **The halfway demo preset alerts (0.759995 calibrated, 0.943433 raw).** It is a synthetic
   midpoint between the class medians, not a real transaction, and it
   alerts because the decision boundary sits much closer to the
   legitimate pattern than the midpoint in the features that matter.
@@ -116,6 +122,7 @@ contains it.
   load the model from this repository.
 - **Free hosting sleeps.** The Render free tier spins down when idle,
   so the first demo request can take up to about a minute.
-- **Tests run in CI** (`.github/workflows/tests.yml`, free GitHub
-  Actions) on every push, using synthetic frames and the committed
-  demo model; they need no dataset download.
+- **Tests and lint run in CI** (`.github/workflows/tests.yml`, free
+  GitHub Actions) on every push: ruff over `src` and `tests`, then
+  pytest using synthetic frames and the committed demo model; they
+  need no dataset download.
