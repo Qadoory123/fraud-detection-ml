@@ -8,12 +8,15 @@ and ``Time`` enters as sine/cosine of time within the day. A test
 checks the two implementations agree, so the demo cannot quietly
 drift from the training protocol.
 
-The returned score is the model's predicted fraud probability. It is
-not a calibrated probability: the model was trained with balanced
-class weights on a 0.17% fraud rate, and the evaluation found scores
-are bimodal, piling up near 0 and near 1. The alert decision compares
-the score with the threshold fixed from out-of-fold training
-probabilities (see ``docs/evaluation.md``), not with 0.5.
+The raw model score is not a calibrated probability: the model was
+trained with balanced class weights on a 0.17% fraud rate, and scores
+pile up near 0 and near 1. The returned score therefore passes the
+raw score through Platt scaling fitted on out-of-fold training
+scores (``src.strengthening`` measured cross-fitted log loss roughly
+halving, with ranking unchanged because the map is monotonic). The
+alert threshold is the same out-of-fold best-F1 line, mapped through
+the same calibration, so alert decisions are identical to the
+evaluated raw-score rule.
 """
 
 from __future__ import annotations
@@ -26,7 +29,8 @@ import joblib
 import numpy as np
 
 PCA_FEATURES = [f"V{i}" for i in range(1, 29)]
-FEATURE_COLUMNS = PCA_FEATURES + [
+FEATURE_COLUMNS = [
+    *PCA_FEATURES,
     "amount_log1p",
     "amount_is_zero",
     "time_of_day_sin",
@@ -36,7 +40,24 @@ SECONDS_PER_DAY = 86_400.0
 
 # Best-F1 threshold from out-of-fold probabilities inside the training
 # set, fixed before the test set was touched (reports/evaluation_summary.json).
-ALERT_THRESHOLD = 0.872899
+RAW_ALERT_THRESHOLD = 0.872899
+
+# Platt scaling on the logit of the raw score, fitted on out-of-fold
+# training scores (reports/strengthening_summary.json). Cross-fitted
+# measurement: Brier 0.000381 to 0.000379, log loss 0.005194 to
+# 0.002573, mean per-fold PR-AUC unchanged at 0.853.
+PLATT_A = 0.421862
+PLATT_B = -0.034512
+
+
+def calibrate_score(raw_score: float) -> float:
+    """Map a raw model score to the Platt-calibrated score."""
+    clipped = min(max(raw_score, 1e-12), 1 - 1e-12)
+    logit = math.log(clipped / (1 - clipped))
+    return 1 / (1 + math.exp(-(PLATT_A * logit + PLATT_B)))
+
+
+ALERT_THRESHOLD = calibrate_score(RAW_ALERT_THRESHOLD)
 
 
 def build_features(transaction: dict) -> np.ndarray:
@@ -96,9 +117,11 @@ def score_transaction(
         warnings.filterwarnings(
             "ignore", message="X does not have valid feature names.*"
         )
-        score = float(model.predict_proba(features)[0, 1])
+        raw_score = float(model.predict_proba(features)[0, 1])
+    score = calibrate_score(raw_score)
     return {
         "fraud_score": score,
+        "raw_score": raw_score,
         "alert": bool(score >= threshold),
         "threshold": threshold,
     }

@@ -82,7 +82,7 @@ def create_app(
     state: dict = {"model": None, "error": None}
     try:
         state["model"] = load_model(model_path)
-    except Exception as exc:  # surfaced via /api/health, not hidden
+    except Exception as exc:  # noqa: BLE001 - surfaced via /api/health, not hidden
         state["error"] = f"{type(exc).__name__}: {exc}"
 
     @app.get("/")
@@ -123,9 +123,9 @@ def create_app(
             else "No alert: score is below the fixed threshold."
         )
         result["interpretation"] = (
-            "The score ranks fraud risk; it is not a calibrated "
-            "probability, because class-weighted training pushes "
-            "scores towards 0 and 1."
+            "The score is Platt-calibrated on out-of-fold training "
+            "scores; raw model scores pile up towards 0 and 1 "
+            "because of class-weighted training."
         )
         return result
 

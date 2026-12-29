@@ -30,7 +30,15 @@ import sklearn
 
 from src.data import load_dataset
 from src.preprocess import PCA_FEATURES, deduplicate, stratified_split
-from src.scoring import ALERT_THRESHOLD, SECONDS_PER_DAY, load_model, score_transaction
+from src.scoring import (
+    ALERT_THRESHOLD,
+    PLATT_A,
+    PLATT_B,
+    RAW_ALERT_THRESHOLD,
+    SECONDS_PER_DAY,
+    load_model,
+    score_transaction,
+)
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 SOURCE_MODEL = PROJECT_ROOT / "models" / "best_model.joblib"
@@ -136,15 +144,28 @@ def main() -> None:
             "set, mean PR-AUC (reports/model_cv_summary.json)"
         ),
         "trained_on": {
-            "rows": int(len(split.X_train)),
+            "rows": len(split.X_train),
             "fraud_rows": int(split.y_train.sum()),
             "split": "stratified 80/20, seed 42, duplicates removed first",
         },
-        "alert_threshold": ALERT_THRESHOLD,
+        "alert_threshold": round(ALERT_THRESHOLD, 6),
+        "raw_alert_threshold": RAW_ALERT_THRESHOLD,
         "threshold_source": (
             "best F1 on out-of-fold probabilities inside the training "
-            "set, fixed before test evaluation"
+            "set, fixed before test evaluation, then mapped through "
+            "the Platt calibration below"
         ),
+        "calibration": {
+            "method": "Platt scaling on the logit of the raw score",
+            "a": PLATT_A,
+            "b": PLATT_B,
+            "fitted_on": "out-of-fold scores inside the training set",
+            "cross_fitted_brier_raw": 0.00038143,
+            "cross_fitted_brier_calibrated": 0.00037871,
+            "cross_fitted_log_loss_raw": 0.00519353,
+            "cross_fitted_log_loss_calibrated": 0.0025726,
+            "source": "reports/strengthening_summary.json",
+        },
         "measured_test_results": {
             "stratified_test_pr_auc": test["pr_auc"],
             "stratified_test_roc_auc": test["roc_auc"],
@@ -161,7 +182,7 @@ def main() -> None:
         "limitations": [
             "Scores transactions only in this dataset's anonymised PCA feature space (V1 to V28), not raw transactions from a real bank.",
             "Trained on two days of European card transactions from September 2013; says nothing about present-day fraud.",
-            "The score is not a calibrated probability: class-weighted training makes scores pile up near 0 and 1.",
+            "The score is Platt-calibrated on out-of-fold training scores, which improves log loss but cannot fix the underlying 2013 anonymised data.",
         ],
     }
 
