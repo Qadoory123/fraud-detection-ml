@@ -35,7 +35,7 @@
       "Amount": 22.08,
       "Time": 56224.9
     },
-    "measured_score": 0.0,
+    "measured_score": 0.000468,
     "measured_alert": false
   },
   {
@@ -74,7 +74,7 @@
       "Amount": 14.61,
       "Time": 54053.7
     },
-    "measured_score": 0.943433,
+    "measured_score": 0.759995,
     "measured_alert": true
   },
   {
@@ -113,7 +113,7 @@
       "Amount": 9.55,
       "Time": 44371.4
     },
-    "measured_score": 1.0,
+    "measured_score": 0.999814,
     "measured_alert": true
   }
 ]
