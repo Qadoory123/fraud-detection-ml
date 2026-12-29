@@ -8,7 +8,8 @@ libraries, no paid APIs.
 **Status: complete.** Data loading, exploratory analysis, the
 preprocessing protocol, model selection by cross-validation, final
 evaluation on the untouched test set and time holdout, a
-cost-sensitive reading of the alert threshold, and a live demo of
+cost-sensitive reading of the alert threshold, nested tuning and
+calibration checks, and a live demo of
 the fitted model are done and reproducible from this repo.
 Cross-validation numbers below are labelled as selection estimates;
 the final evaluation section holds the measured test results.
@@ -205,9 +206,16 @@ short version:
   No newer real, openly licensed card-fraud dataset exists to switch
   to, which is why this one stays, with its limits stated.
 - **Selection and scores.** The winning margin over random forest
-  (0.019 PR-AUC) is within fold noise, each model ran one fixed
-  configuration with no tuning, and scores are bimodal rather than
-  calibrated probabilities: 99.83% of test rows score below 0.001.
+  (0.019 PR-AUC) is within fold noise. Nested tuning of the winner
+  (8 configurations, inner folds tune, outer folds estimate) gave
+  0.853 against 0.852 for the fixed configuration, a paired
+  difference of +0.0007 with standard error 0.0029, so the fixed
+  configuration stays. Raw scores are bimodal (99.83% of test rows
+  below 0.001); the demo returns Platt-calibrated scores fitted on
+  out-of-fold data, which roughly halves cross-fitted log loss
+  (0.005194 to 0.002573) without changing ranking or alert
+  decisions. Seed stability, alert budgets and drift sensitivity
+  are in [docs/strengthening.md](docs/strengthening.md).
 - **Recall has a price.** At the chosen threshold 23 of 95 test
   fraud are missed. `python -m src.cost_analysis` prices the
   measured thresholds in false-alert units
@@ -224,19 +232,22 @@ short version:
 **Live demo:** https://fraud-detection-ml-pn8n.onrender.com
 
 A small FastAPI service scores one transaction at a time with the
-fitted model, against the fixed 0.873 alert threshold. The page
+fitted model, returning a Platt-calibrated score against the fixed
+0.685 alert threshold (the evaluated raw-score threshold 0.873
+mapped through the same calibration, so alerts are unchanged). The page
 starts from three example patterns (class medians from the training
 set, plus their synthetic midpoint; no individual dataset row is
 included) and lets you edit the amount, hour and anonymised
 `V1` to `V28` values. Measured preset scores: legitimate median
-0.000000 (no alert), halfway mix 0.943433 (alert), fraud median
-1.000000 (alert). Nothing submitted is stored.
+0.000468 (no alert), halfway mix 0.759995 (alert), fraud median
+0.999814 (alert). Nothing submitted is stored.
 
 The honest limit is the feature space: the demo scores patterns in
 this dataset's anonymised PCA components, and there is no way to turn
 a real bank transaction into them, so it demonstrates the trained
-model rather than checking real transactions. The score is also not
-a calibrated probability, for the reasons in the evaluation section.
+model rather than checking real transactions. The score is
+Platt-calibrated on out-of-fold training scores, which improves
+what the number means without fixing the old anonymised data.
 Design, model provenance and limits are in
 [docs/demo.md](docs/demo.md).
 
@@ -265,6 +276,7 @@ python -m src.preprocess
 python -m src.models
 python -m src.evaluate
 python -m src.cost_analysis
+python -m src.strengthening
 ```
 
 `python -m src.models` runs the full cross-validation. The random
@@ -279,10 +291,13 @@ a few minutes.
 `python -m src.cost_analysis` needs no download: it prices the
 measured thresholds from `reports/evaluation_summary.json` and
 writes `reports/cost_analysis_summary.json`.
+`python -m src.strengthening` reruns nested tuning, calibration,
+seed stability, alert budgets and drift sensitivity into
+`reports/strengthening_summary.json`; expect tens of minutes.
 
 The first run downloads the dataset (about 73 MB) into `data/raw/`.
 Tests use a small synthetic frame and need no download, and run in
-CI on every push (`.github/workflows/tests.yml`):
+CI on every push with a ruff lint gate (`.github/workflows/tests.yml`):
 
 ```bash
 pip install -r requirements-dev.txt
