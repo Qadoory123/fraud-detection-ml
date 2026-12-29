@@ -241,7 +241,7 @@ def build_report(frame: pd.DataFrame) -> tuple[dict, dict[str, np.ndarray], Pipe
         "protocol": {
             "validation": f"{N_SPLITS}-fold stratified cross-validation, "
             "shuffle seed 42, inside the stratified training set only",
-            "training_rows": int(len(split.X_train)),
+            "training_rows": len(split.X_train),
             "training_fraud": int(split.y_train.sum()),
             "training_fraud_rate_percent": round(
                 100 * float(split.y_train.mean()), 4

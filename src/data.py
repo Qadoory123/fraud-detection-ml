@@ -22,7 +22,7 @@ OPENML_DATA_ID = 1597
 OPENML_API_URL = f"https://www.openml.org/api/v1/json/data/{OPENML_DATA_ID}"
 TARGET = "Class"
 FEATURES = ["Time"] + [f"V{i}" for i in range(1, 29)] + ["Amount"]
-EXPECTED_COLUMNS = FEATURES + [TARGET]
+EXPECTED_COLUMNS = [*FEATURES, TARGET]
 EXPECTED_ROWS = 284_807
 EXPECTED_FRAUD = 492
 
@@ -46,7 +46,7 @@ def download_dataset(cache_dir: Path | str = DEFAULT_CACHE_DIR) -> Path:
         try:
             _read_and_validate(destination)
             return destination
-        except Exception:
+        except Exception:  # noqa: BLE001 - any cache read failure means re-download
             destination.unlink()  # corrupt cache: download it again
 
     response = requests.get(OPENML_API_URL, timeout=60)

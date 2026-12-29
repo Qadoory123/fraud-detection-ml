@@ -37,6 +37,7 @@ fits and the permutation importance.
 from __future__ import annotations
 
 import json
+from itertools import pairwise
 from pathlib import Path
 
 import matplotlib
@@ -140,7 +141,7 @@ def metrics_at_threshold(
 def ranking_metrics(y_true: np.ndarray, probabilities: np.ndarray) -> dict:
     clipped = np.clip(probabilities, 1e-15, 1 - 1e-15)
     return {
-        "rows": int(len(y_true)),
+        "rows": len(y_true),
         "fraud": int(np.sum(y_true == 1)),
         "fraud_rate_percent": round(100.0 * float(np.mean(y_true)), 4),
         "pr_auc": round(float(average_precision_score(y_true, probabilities)), 6),
@@ -250,7 +251,7 @@ def calibration_table(
     """
     rows = []
     expected_calibration_error = 0.0
-    for low, high in zip(CALIBRATION_EDGES[:-1], CALIBRATION_EDGES[1:]):
+    for low, high in pairwise(CALIBRATION_EDGES):
         if high == 1.0:
             in_bin = (probabilities >= low) & (probabilities <= high)
         else:
@@ -706,7 +707,7 @@ def build_evaluation(
             ),
         },
         "out_of_fold_at_chosen_thresholds": {
-            "rows": int(len(y_train)),
+            "rows": len(y_train),
             "fraud": int(np.sum(y_train)),
             **{
                 label: metrics_at_threshold(y_train, oof_probabilities, value)

@@ -67,10 +67,10 @@ class Split:
 
     def summary(self) -> dict:
         return {
-            "train_rows": int(len(self.X_train)),
+            "train_rows": len(self.X_train),
             "train_fraud": int(self.y_train.sum()),
             "train_fraud_rate_percent": round(100 * float(self.y_train.mean()), 4),
-            "test_rows": int(len(self.X_test)),
+            "test_rows": len(self.X_test),
             "test_fraud": int(self.y_test.sum()),
             "test_fraud_rate_percent": round(100 * float(self.y_test.mean()), 4),
         }
@@ -86,9 +86,9 @@ def deduplicate(frame: pd.DataFrame) -> tuple[pd.DataFrame, dict]:
     deduped = frame.drop_duplicates(subset=EXPECTED_COLUMNS, keep="first")
     removed = frame.loc[~frame.index.isin(deduped.index)]
     stats = {
-        "rows_before": int(len(frame)),
-        "rows_after": int(len(deduped)),
-        "duplicates_removed": int(len(removed)),
+        "rows_before": len(frame),
+        "rows_after": len(deduped),
+        "duplicates_removed": len(removed),
         "fraud_duplicates_removed": int(removed[TARGET].sum()),
         "fraud_before": int(frame[TARGET].sum()),
         "fraud_after": int(deduped[TARGET].sum()),
@@ -192,7 +192,7 @@ def leakage_checks(split: Split) -> dict:
     scaled_train = preprocessor.fit_transform(split.X_train)
     scaler = preprocessor.named_steps["scaler"]
     return {
-        "identical_rows_in_train_and_test": int(len(overlap)),
+        "identical_rows_in_train_and_test": len(overlap),
         "scaler_fitted_on": "train only",
         "scaler_mean_matches_train_mean": bool(
             np.allclose(scaler.mean_, split.X_train.mean().to_numpy())

@@ -61,7 +61,7 @@ def quality_checks(frame: pd.DataFrame) -> dict:
         )
         conflicting = int((labels_per_row > 1).sum())
     return {
-        "rows": int(len(frame)),
+        "rows": len(frame),
         "columns": int(frame.shape[1]),
         "missing_values": int(frame.isna().sum().sum()),
         "infinite_values": int(np.isinf(frame.select_dtypes("number")).sum().sum()),
