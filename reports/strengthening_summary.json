@@ -1,0 +1,324 @@
+{
+  "protocol": {
+    "test_set_used_for_selection": false,
+    "nested_tuning": "5 outer folds, 3 inner folds, 8 configurations, training set only",
+    "calibration": "cross-fitted on out-of-fold training scores",
+    "features": "float32 arrays, same 32 engineered features"
+  },
+  "nested_tuning": {
+    "grid_size": 8,
+    "outer_splits": 5,
+    "inner_splits": 3,
+    "outer_folds": [
+      {
+        "outer_fold": 1,
+        "chosen_config_index": 1,
+        "chosen_config": {
+          "learning_rate": "0.05",
+          "max_iter": "500",
+          "max_leaf_nodes": "31",
+          "min_samples_leaf": "20",
+          "l2_regularization": "0.0",
+          "class_weight": "balanced"
+        },
+        "inner_mean_pr_auc_by_config": [
+          0.850689,
+          0.852067,
+          0.84122,
+          0.829206,
+          0.844749,
+          0.851408,
+          0.848997,
+          0.021555
+        ],
+        "tuned_outer_pr_auc": 0.846681,
+        "fixed_outer_pr_auc": 0.837587
+      },
+      {
+        "outer_fold": 2,
+        "chosen_config_index": 5,
+        "chosen_config": {
+          "learning_rate": "0.15",
+          "max_iter": "200",
+          "max_leaf_nodes": "31",
+          "min_samples_leaf": "20",
+          "l2_regularization": "0.1",
+          "class_weight": "balanced"
+        },
+        "inner_mean_pr_auc_by_config": [
+          0.845123,
+          0.845264,
+          0.817791,
+          0.824826,
+          0.839798,
+          0.847058,
+          0.844306,
+          0.014613
+        ],
+        "tuned_outer_pr_auc": 0.869152,
+        "fixed_outer_pr_auc": 0.865707
+      },
+      {
+        "outer_fold": 3,
+        "chosen_config_index": 0,
+        "chosen_config": {
+          "learning_rate": "0.1",
+          "max_iter": "300",
+          "max_leaf_nodes": "31",
+          "min_samples_leaf": "20",
+          "l2_regularization": "0.0",
+          "class_weight": "balanced"
+        },
+        "inner_mean_pr_auc_by_config": [
+          0.860782,
+          0.857881,
+          0.847087,
+          0.851937,
+          0.847244,
+          0.85619,
+          0.859021,
+          0.377283
+        ],
+        "tuned_outer_pr_auc": 0.80646,
+        "fixed_outer_pr_auc": 0.80646
+      },
+      {
+        "outer_fold": 4,
+        "chosen_config_index": 1,
+        "chosen_config": {
+          "learning_rate": "0.05",
+          "max_iter": "500",
+          "max_leaf_nodes": "31",
+          "min_samples_leaf": "20",
+          "l2_regularization": "0.0",
+          "class_weight": "balanced"
+        },
+        "inner_mean_pr_auc_by_config": [
+          0.836759,
+          0.84721,
+          0.810351,
+          0.795861,
+          0.84149,
+          0.84094,
+          0.840382,
+          0.035005
+        ],
+        "tuned_outer_pr_auc": 0.881161,
+        "fixed_outer_pr_auc": 0.890021
+      },
+      {
+        "outer_fold": 5,
+        "chosen_config_index": 0,
+        "chosen_config": {
+          "learning_rate": "0.1",
+          "max_iter": "300",
+          "max_leaf_nodes": "31",
+          "min_samples_leaf": "20",
+          "l2_regularization": "0.0",
+          "class_weight": "balanced"
+        },
+        "inner_mean_pr_auc_by_config": [
+          0.845041,
+          0.8439,
+          0.828671,
+          0.842831,
+          0.841179,
+          0.839478,
+          0.837958,
+          0.131946
+        ],
+        "tuned_outer_pr_auc": 0.861999,
+        "fixed_outer_pr_auc": 0.861999
+      }
+    ],
+    "tuned_mean_pr_auc": 0.853091,
+    "tuned_std_pr_auc": 0.0289,
+    "fixed_mean_pr_auc": 0.852355,
+    "fixed_std_pr_auc": 0.03168,
+    "paired_mean_difference": 0.000736,
+    "paired_standard_error": 0.002919,
+    "chosen_config_counts": {
+      "0": 2,
+      "1": 2,
+      "5": 1
+    },
+    "adoption_rule": "adopt tuned procedure only if paired mean difference exceeds its standard error",
+    "adopt_tuned": false
+  },
+  "calibration": {
+    "raw": {
+      "brier": 0.00038143,
+      "log_loss": 0.00519353,
+      "pr_auc_pooled": 0.85193,
+      "pr_auc_mean_fold": 0.853266
+    },
+    "platt": {
+      "brier": 0.00037871,
+      "log_loss": 0.0025726,
+      "pr_auc_pooled": 0.842281,
+      "pr_auc_mean_fold": 0.853266
+    },
+    "isotonic": {
+      "brier": 0.00038111,
+      "log_loss": 0.0028786,
+      "pr_auc_pooled": 0.838204,
+      "pr_auc_mean_fold": 0.839676
+    },
+    "prevalence_baseline_brier": 0.00166257,
+    "platt_full_fit": {
+      "a": 0.421862,
+      "b": -0.034512
+    },
+    "platt_fold_params": [
+      {
+        "a": 0.359441,
+        "b": -1.253307
+      },
+      {
+        "a": 0.361216,
+        "b": -1.162547
+      },
+      {
+        "a": 0.362297,
+        "b": -1.238461
+      },
+      {
+        "a": 0.420763,
+        "b": -0.028416
+      },
+      {
+        "a": 0.420003,
+        "b": -0.028926
+      }
+    ],
+    "adoption_rule": "adopt a calibrator only if cross-fitted Brier and log loss both improve on raw and mean per-fold PR-AUC drops by at most 0.002; prefer Platt (smooth, two parameters) when both qualify",
+    "adopt": "platt"
+  },
+  "alert_budgets_oof": {
+    "50": {
+      "fraud_caught": 50,
+      "total_fraud": 378,
+      "recall_at_budget": 0.132275,
+      "precision_at_budget": 1.0
+    },
+    "100": {
+      "fraud_caught": 100,
+      "total_fraud": 378,
+      "recall_at_budget": 0.26455,
+      "precision_at_budget": 1.0
+    },
+    "200": {
+      "fraud_caught": 199,
+      "total_fraud": 378,
+      "recall_at_budget": 0.526455,
+      "precision_at_budget": 0.995
+    }
+  },
+  "seed_stability": {
+    "seeds": {
+      "1": {
+        "fold_pr_auc": [
+          0.847482,
+          0.838271,
+          0.869153,
+          0.893135,
+          0.851988
+        ],
+        "mean_pr_auc": 0.860006
+      },
+      "7": {
+        "fold_pr_auc": [
+          0.896574,
+          0.806264,
+          0.894891,
+          0.840379,
+          0.860641
+        ],
+        "mean_pr_auc": 0.85975
+      },
+      "42": {
+        "fold_pr_auc": [
+          0.837587,
+          0.865707,
+          0.80646,
+          0.890021,
+          0.861999
+        ],
+        "mean_pr_auc": 0.852355
+      },
+      "123": {
+        "fold_pr_auc": [
+          0.916485,
+          0.826426,
+          0.896277,
+          0.748357,
+          0.877401
+        ],
+        "mean_pr_auc": 0.852989
+      }
+    },
+    "mean_of_seed_means": 0.856275,
+    "std_of_seed_means": 0.00417,
+    "min_seed_mean": 0.852355,
+    "max_seed_mean": 0.860006,
+    "all_fold_std": 0.039824
+  },
+  "time_cutoff_sensitivity": {
+    "24.0": {
+      "train_rows": 144236,
+      "train_fraud": 272,
+      "test_rows": 139490,
+      "test_fraud": 201,
+      "pr_auc": 0.778271
+    },
+    "30.0": {
+      "train_rows": 155782,
+      "train_fraud": 332,
+      "test_rows": 127944,
+      "test_fraud": 141,
+      "pr_auc": 0.735261
+    },
+    "36.0": {
+      "train_rows": 191528,
+      "train_fraud": 359,
+      "test_rows": 92198,
+      "test_fraud": 114,
+      "pr_auc": 0.794398
+    },
+    "42.0": {
+      "train_rows": 240918,
+      "train_fraud": 421,
+      "test_rows": 42808,
+      "test_fraud": 52,
+      "pr_auc": 0.75531
+    }
+  },
+  "alert_budgets_test": {
+    "50": {
+      "fraud_caught": 49,
+      "total_fraud": 95,
+      "recall_at_budget": 0.515789,
+      "precision_at_budget": 0.98
+    },
+    "100": {
+      "fraud_caught": 77,
+      "total_fraud": 95,
+      "recall_at_budget": 0.810526,
+      "precision_at_budget": 0.77
+    },
+    "200": {
+      "fraud_caught": 80,
+      "total_fraud": 95,
+      "recall_at_budget": 0.842105,
+      "precision_at_budget": 0.4
+    }
+  },
+  "perturbation": {
+    "unperturbed_pr_auc": 0.825609,
+    "gaussian_noise_0.05_std_pr_auc": 0.809553,
+    "gaussian_noise_0.1_std_pr_auc": 0.829268,
+    "gaussian_noise_0.25_std_pr_auc": 0.796472,
+    "amount_doubled_pr_auc": 0.823042
+  },
+  "runtime_seconds": 2419.5
+}
