@@ -73,9 +73,9 @@ below it caught 72 of 95 fraud with 2 false alerts.</p>
 <div class="card">
   <p><strong>Honest limits.</strong> Trained on two days of European card
   transactions from September 2013, so it says nothing about present-day fraud.
-  The score is not a calibrated probability: class-weighted training pushes
-  scores towards 0 and 1, and about a quarter of test fraud scored below the
-  alert threshold. The threshold (0.873) was fixed from out-of-fold training
+  The score is Platt-calibrated on out-of-fold training scores, and about a
+  quarter of test fraud scored below the alert threshold. The threshold
+  (0.685 calibrated, 0.873 raw) was fixed from out-of-fold training
   predictions before the test set was touched. Nothing you enter is stored.
   The free server may take up to a minute to wake up on the first request.</p>
   <p class="small">Code, methodology, figures and full evaluation:
