@@ -27,7 +27,7 @@ The live demo needs the fitted model in the repo to run on free
 hosting without retraining, so `python -m src.prepare_demo` copies
 the selected model to `demo/model.joblib` (about 1.1 MB) and writes
 `demo/model_card.json` next to it with the training rows, the fixed
-threshold, the measured test results, the scikit-learn version and
+threshold, the test results, the scikit-learn version and
 the file's SHA-256. `.gitignore` keeps ignoring `*.joblib` everywhere
 except that one file.
 
@@ -35,7 +35,7 @@ Joblib files are pickle-based, so only ever load the model from this
 repository, and check it against the recorded SHA-256 if in doubt.
 `requirements-demo.txt` pins scikit-learn to the version the model
 was fitted with, because pickle model files are not guaranteed to
-load across versions. The demo dependency set is deliberately slim:
+load across versions. The demo dependency set is slim:
 no pandas, no matplotlib, no dataset download at runtime.
 
 ## Example presets
@@ -43,24 +43,22 @@ no pandas, no matplotlib, no dataset download at runtime.
 The three example patterns are class medians over the stratified
 training set only (legitimate median, fraud median, and their
 synthetic midpoint), written by `src/prepare_demo.py` to
-`demo/presets.json` with their measured scores. No individual dataset
+`demo/presets.json` with their scores. No individual dataset
 row is included, and the test set is never used, so the demo does
-not redistribute the dataset or peek at evaluation data. Measured
-preset scores: legitimate median 0.000468 (no alert), halfway mix
-0.759995 (alert), fraud median 0.999814 (alert). The halfway mix
-alerting is itself informative: the class-weighted model pushes
+not redistribute the dataset or peek at evaluation data. Preset
+scores: legitimate median 0.000468 (no alert), halfway mix
+0.759995 (alert), fraud median 0.999814 (alert). The halfway mix alerts because the class-weighted model pushes
 scores towards 0 and 1, so even a midpoint pattern lands far above
 the threshold.
 
-## Scoring path cannot drift from training
+## Scoring path
 
 `src/scoring.py` rebuilds the 32 model features for a single row
 without pandas, mirroring `src.preprocess.add_features`. A test
 (`tests/test_web.py`) checks the two implementations agree exactly,
-including zero amount and end-of-dataset time, so the demo cannot
-quietly score a different feature space from the one evaluated.
+including zero amount and end-of-dataset time, so the demo scores the same feature space that was evaluated.
 
-## Limits, stated on the page too
+## Limits
 
 - It scores patterns in this dataset's anonymised PCA feature space
   (`V1` to `V28`) only. There is no way to turn a real bank

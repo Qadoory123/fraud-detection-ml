@@ -1,7 +1,6 @@
 # Candidate models and cross-validation
 
-This document records the decisions in `src/models.py` and the
-measured numbers from `reports/model_cv_summary.json`, produced by
+Notes on `src/models.py`, using the numbers in `reports/model_cv_summary.json`, produced by
 running `python -m src.models` on the real dataset.
 
 ## Protocol
@@ -22,8 +21,7 @@ running `python -m src.models` on the real dataset.
   reported for context only. The operating threshold is a separate
   decision, studied later from out-of-fold probabilities, never from
   the test set.
-- **No grid search.** Each model runs one fixed, sensible
-  configuration. Searching many configurations on the same
+- **No grid search.** Each model runs one fixed configuration. Searching many configurations on the same
   cross-validation used for selection would overstate the winner, and
   with 378 fraud rows in training, fold-to-fold noise is larger than
   most tuning gains.
@@ -39,7 +37,7 @@ running `python -m src.models` on the real dataset.
 | Random forest | 200 trees, max depth 16, min samples per leaf 2, balanced subsample weights | Captures non-linear interactions. Depth is capped so trees cannot memorise single transactions, which also keeps fit time and model size manageable |
 | Histogram gradient boosting | 300 iterations, learning rate 0.1, max 31 leaves, min samples per leaf 20, balanced class weights, early stopping off | Usually the strongest tabular model in scikit-learn, and fast on 227k rows. Early stopping is off so every fold trains the same fixed configuration |
 
-## Measured cross-validation results
+## Cross-validation results
 
 Mean over 5 folds, plus/minus one standard deviation across folds.
 Full per-fold numbers are in `reports/model_cv_summary.json`.
@@ -53,7 +51,7 @@ Full per-fold numbers are in `reports/model_cv_summary.json`.
 
 Selected model: **histogram gradient boosting**, by mean CV PR-AUC.
 
-Reading the table honestly:
+A few notes on the table:
 
 - **The gap between the two tree models is inside the noise.**
   Histogram gradient boosting leads random forest by 0.019 PR-AUC,
@@ -75,12 +73,9 @@ Reading the table honestly:
 - **These are selection estimates.** The winning number is the best
   of four on the same folds, so it is slightly optimistic as an
   estimate of unseen-data performance. The untouched test set and
-  time holdout give the honest final numbers.
-
-## What happens next
+  time holdout give the final numbers.
 
 The selected model is refitted on the full training set and saved to
-`models/` (gitignored, reproducible with `python -m src.models`).
-Out-of-fold probabilities for every candidate are saved alongside it.
-Final evaluation, threshold analysis and figures come next, using the
-untouched stratified test set and the time holdout.
+`models/` (gitignored, reproducible with `python -m src.models`), with
+out-of-fold probabilities for every candidate alongside it. Final
+evaluation is in [evaluation.md](evaluation.md).

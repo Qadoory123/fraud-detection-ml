@@ -1,7 +1,6 @@
 # Final evaluation
 
-This document records the decisions in `src/evaluate.py` and the
-measured numbers from `reports/evaluation_summary.json`, produced by
+Notes on `src/evaluate.py`, using the numbers in `reports/evaluation_summary.json`, produced by
 running `python -m src.evaluate` on the real dataset. The model being
 evaluated is the histogram gradient boosting classifier selected by
 cross-validation in [models.md](models.md).
@@ -28,13 +27,13 @@ cross-validation in [models.md](models.md).
   same thresholds are applied unchanged to the time holdout, which
   also tests whether the operating point transfers to a model trained
   on the past.
-- **Intervals, not just point estimates.** With 95 and 114 fraud rows
+- **Intervals.** With 95 and 114 fraud rows
   in the two evaluation sets, headline metrics carry stratified
   bootstrap 95% confidence intervals (1,000 resamples, fraud and
   legitimate rows resampled separately so the fraud count stays at
   its real value, seed 42).
 
-## Measured results
+## Results
 
 Ranking quality, threshold-free:
 
@@ -58,14 +57,14 @@ rate is 0.13% and 0.09% of all transactions respectively.
 
 ![Confusion matrices](../figures/confusion_matrices.png)
 
-## Reading the numbers honestly
+## What the numbers mean
 
 - **The test PR-AUC (0.826) is below the cross-validation estimate
   (0.853), and that is expected.** The cross-validation number was
   the best of four models on the same folds, so it was slightly
   optimistic, and the test interval (0.748 to 0.898) comfortably
-  contains it. With 95 fraud rows, the interval is the honest answer,
-  not the third decimal place.
+  contains it. With 95 fraud rows, the interval matters more than
+  the third decimal place.
 - **Predicting the future is harder than predicting a random sample.**
   The time holdout PR-AUC is 0.794 against 0.826 on the stratified
   test, and recall at the same threshold drops from 0.758 to 0.711.
@@ -89,7 +88,7 @@ rate is 0.13% and 0.09% of all transactions respectively.
   precision 0.099. Applied to the test set it caught 83 of 95 fraud
   (recall 0.874, still short of 0.90) with 1,052 false alerts, and
   on the time holdout 100 of 114 with 3,632 false alerts. That
-  operating point is reported as a warning, not a recommendation:
+  operating point is a warning, not a recommendation:
   whether it is ever worth it depends on the cost of a missed fraud
   against the cost of reviewing an alert, which this dataset does
   not contain. F1 is a compromise between the two, not a business
@@ -145,7 +144,7 @@ rate is 0.13% and 0.09% of all transactions respectively.
   fraud and the cost of a false alert, including customer impact.
 - Thresholds were chosen on out-of-fold predictions from five
   fold-models, then applied to a model refitted on all training data.
-  That is standard practice and leaks nothing, but the refitted
+  That leaks nothing, but the refitted
   model's score distribution is not identical to the out-of-fold one,
   which is part of why the high-recall point missed its 0.90 target
   on test data.

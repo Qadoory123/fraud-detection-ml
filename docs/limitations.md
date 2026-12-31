@@ -1,9 +1,8 @@
 # Limitations, dataset choice and the cost of a threshold
 
-This document collects the weak points of the project in one place,
-including the ones that cannot be fixed with this dataset. Numbers
-come from the committed reports in `reports/`; the cost analysis is
-reproducible with `python -m src.cost_analysis`.
+The weak points, including the ones this dataset cannot fix. Numbers
+come from `reports/`; rerun the cost analysis with
+`python -m src.cost_analysis`.
 
 ## The dataset is old, narrow and anonymised
 
@@ -30,7 +29,7 @@ reproducible with `python -m src.cost_analysis`.
   95% CI 0.748 to 0.898) and small differences between models or
   thresholds are not distinguishable from noise.
 
-## Why this dataset anyway: the alternatives checked
+## Alternatives checked
 
 No newer real, openly licensed card-fraud dataset was found. Real
 recent fraud data is not published, for privacy and security reasons.
@@ -43,9 +42,8 @@ The realistic alternatives each trade one problem for another:
 | Sparkov (Kaggle, CC0) | 1,852,394 simulated transactions, Jan 2019 to Dec 2020, readable fields (merchant, category, amount, time), 0.52% fraud | Fully synthetic, so results would say nothing about real fraud, however clean the features look |
 | IBM TabFormer / CardHistory-Fraud (Apache-2.0) | About 24.9M simulated transactions with card histories, 1991 to 2020 | Synthetic and very large; same realism problem as Sparkov, plus heavy compute for a small project |
 
-Keeping ULB was a deliberate choice: a reproducible project on real
-but old data, with the limits stated, over a synthetic dataset with
-prettier features and meaningless metrics.
+So ULB stays: real but old data over synthetic data with prettier
+features and meaningless metrics.
 
 ## The model and its scores
 
@@ -79,16 +77,16 @@ prettier features and meaningless metrics.
   legitimate pattern than the midpoint in the features that matter.
   It shows the shape of the boundary, not a borderline real case.
 
-## What a threshold costs: the missing business number
+## What a threshold costs
 
 F1 picks the 0.873 threshold by balancing precision and recall, but
 a real operator would compare the cost of a missed fraud with the
 cost of reviewing a false alert. That ratio is not in the dataset.
-`python -m src.cost_analysis` makes the trade-off explicit from the
-measured counts, in false-alert units
+`python -m src.cost_analysis` prices this from the counts, in
+false-alert units
 (cost = false positives + ratio x false negatives):
 
-Out-of-fold training counts (the legitimate basis for choosing):
+Out-of-fold training counts:
 
 | Threshold | Caught | False alerts | Missed | Cheapest when missed fraud costs |
 |---|---|---|---|---|
@@ -96,7 +94,7 @@ Out-of-fold training counts (the legitimate basis for choosing):
 | Default 0.5 | 312 of 378 | 25 | 66 | about 1.75x to about 106x |
 | High recall (3.8e-07) | 341 of 378 | 3,107 | 37 | over about 106x |
 
-Two readings. The plain 0.5 threshold is cheaper than the best-F1
+The plain 0.5 threshold is cheaper than the best-F1
 threshold as soon as a missed fraud costs more than 1.75 false
 alerts, which is almost any realistic setting, and the difference is
 small either way because the scores are bimodal. And the
@@ -107,10 +105,9 @@ same arithmetic gives a break-even of about 95 against best-F1, and
 about 191 on the time holdout, but those are descriptive checks, not
 a licence to re-choose the threshold on test data.
 
-This cost model is still simple: it ignores transaction amount,
-review capacity and customer impact. It shows what extra information
-a real deployment would need, rather than pretending F1 already
-contains it.
+This cost model ignores transaction amount, review capacity and
+customer impact. A real deployment would need those numbers; F1 does
+not contain them.
 
 ## Engineering limits
 
@@ -122,7 +119,6 @@ contains it.
   load the model from this repository.
 - **Free hosting sleeps.** The Render free tier spins down when idle,
   so the first demo request can take up to about a minute.
-- **Tests and lint run in CI** (`.github/workflows/tests.yml`, free
-  GitHub Actions) on every push: ruff over `src` and `tests`, then
-  pytest using synthetic frames and the committed demo model; they
-  need no dataset download.
+- **CI** runs ruff and pytest on every push
+  (`.github/workflows/tests.yml`), using synthetic frames and the
+  committed demo model, so it needs no dataset download.

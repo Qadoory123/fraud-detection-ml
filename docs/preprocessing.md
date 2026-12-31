@@ -1,9 +1,7 @@
 # Preprocessing and feature protocol
 
-This document records the decisions in `src/preprocess.py` and the
-measured numbers from `reports/preprocessing_summary.json`, produced
-by running `python -m src.preprocess` on the real dataset. No model
-has been trained yet, so there are no performance claims here.
+Notes on `src/preprocess.py`, using the numbers in `reports/preprocessing_summary.json`, produced
+by running `python -m src.preprocess` on the real dataset.
 
 ## Order of operations
 
@@ -51,7 +49,7 @@ untouched until final evaluation.
 (191,528 rows, 359 fraud, 0.1874%), test on the final 12 hours
 (92,198 rows, 114 fraud, 0.1236%). A deployed model always predicts
 the future from the past, and the fraud rate clearly drifts over the
-48 hours, so this split is the honest stress test. Its rows overlap
+48 hours, so this split is the harder test. Its rows overlap
 with the stratified split, so the two protocols are reported
 separately and never mixed.
 
@@ -69,7 +67,7 @@ legitimate rows, and nothing fitted on test information. If a later
 experiment tries SMOTE, it has to live inside the cross-validation
 fold pipeline so synthetic points are made from training folds only.
 
-## Leakage checks (measured)
+## Leakage checks
 
 For both splits, the report verifies:
 
