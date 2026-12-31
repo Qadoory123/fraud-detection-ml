@@ -1,20 +1,14 @@
 # Fraud Detection with Machine Learning
 
-A credit card fraud classifier built with scikit-learn, designed around
-the two things that make fraud detection hard: extreme class imbalance
-and evaluation that does not leak. Fully free: open data, open source
-libraries, no paid APIs.
+A credit card fraud classifier built with scikit-learn. The hard parts
+are the extreme class imbalance and evaluating without leaking.
+Everything here is free: open data, open source libraries, no paid APIs.
 
-**Status: complete.** Data loading, exploratory analysis, the
-preprocessing protocol, model selection by cross-validation, final
-evaluation on the untouched test set and time holdout, a
-cost-sensitive reading of the alert threshold, nested tuning and
-calibration checks, and a live demo of
-the fitted model are done and reproducible from this repo.
-Cross-validation numbers below are labelled as selection estimates;
-the final evaluation section holds the measured test results.
+Cross-validation numbers below are selection estimates. The final
+evaluation section has the test results, and there is a live demo of
+the fitted model.
 
-> **Read this first:** the data is real but old and anonymised.
+> **Note:** the data is real but old and anonymised.
 > European cardholder transactions over **two days in September
 > 2013**, with features `V1` to `V28` as PCA components. Results
 > describe that dataset, not present-day fraud, and the model
@@ -44,13 +38,9 @@ anonymised PCA components; `Time` and `Amount` are untransformed;
 the code downloads it on first run and checks its shape and class
 counts before using it.
 
-Two honest limits: the model can only score transactions in this exact
-PCA feature space, not raw transactions from another bank, and two
-days of 2013 data say nothing about present-day fraud patterns.
-
 ## What the exploratory analysis found
 
-All numbers below are measured by `python -m src.eda` and stored in
+`python -m src.eda` produces the numbers below and writes them to
 [reports/eda_summary.json](reports/eda_summary.json).
 
 | Check | Result |
@@ -88,9 +78,9 @@ Points that shape the modelling:
 
 ## Preprocessing protocol
 
-Measured by `python -m src.preprocess` and stored in
+`python -m src.preprocess` writes these numbers to
 [reports/preprocessing_summary.json](reports/preprocessing_summary.json).
-Full reasoning is in [docs/preprocessing.md](docs/preprocessing.md).
+Details: [docs/preprocessing.md](docs/preprocessing.md).
 
 - **Duplicates removed before splitting:** 1,081 exact duplicate rows
   (19 fraud) removed, leaving 283,726 rows and 473 fraud.
@@ -110,14 +100,13 @@ Full reasoning is in [docs/preprocessing.md](docs/preprocessing.md).
 - **Leakage check:** 0 identical rows shared between train and test in
   either protocol.
 
-Design decisions and pitfalls are written up in
-[docs/research.md](docs/research.md).
+Background notes: [docs/research.md](docs/research.md).
 
 ## Models and cross-validation
 
-Measured by `python -m src.models` and stored in
+`python -m src.models` writes these numbers to
 [reports/model_cv_summary.json](reports/model_cv_summary.json).
-Full reasoning is in [docs/models.md](docs/models.md).
+Details: [docs/models.md](docs/models.md).
 
 Four candidates were compared with 5-fold stratified cross-validation
 inside the training set only (226,980 rows, 378 fraud). The test set
@@ -134,7 +123,7 @@ with class weights for the imbalance and no resampling.
 | Histogram gradient boosting | **0.853 +/- 0.032** | 0.977 | 0.927 | 0.825 |
 
 Histogram gradient boosting was selected and refitted on the full
-training set. Two honest caveats: its lead over random forest (0.019)
+training set. Caveats: its lead over random forest (0.019)
 is smaller than the fold-to-fold noise, so the data does not prove it
 better, and a best-of-four cross-validation number is slightly
 optimistic. Final numbers from the untouched test set and time
@@ -144,9 +133,9 @@ is exactly why PR-AUC is the selection metric here.
 
 ## Final evaluation
 
-Measured by `python -m src.evaluate` and stored in
+`python -m src.evaluate` writes these numbers to
 [reports/evaluation_summary.json](reports/evaluation_summary.json).
-Full reasoning, calibration, error analysis and limits are in
+Calibration, error analysis and limits are covered in
 [docs/evaluation.md](docs/evaluation.md).
 
 The selected histogram gradient boosting model was refitted on the
@@ -172,7 +161,7 @@ stratified test, and 81 of 114 caught with 5 false alerts on the
 time holdout: 0.35 and 0.54 false alerts per 10,000 legitimate
 transactions.
 
-Three honest readings. The test PR-AUC sits below the
+A few things stand out. The test PR-AUC sits below the
 cross-validation estimate (0.853), as expected for a best-of-four
 selection number, and its interval contains that estimate.
 Predicting the final 12 hours from the first 36 is harder than the
@@ -218,7 +207,7 @@ short version:
   are in [docs/strengthening.md](docs/strengthening.md).
 - **Recall has a price.** At the chosen threshold 23 of 95 test
   fraud are missed. `python -m src.cost_analysis` prices the
-  measured thresholds in false-alert units
+  thresholds in false-alert units
   ([reports/cost_analysis_summary.json](reports/cost_analysis_summary.json)):
   on out-of-fold training counts, the plain 0.5 threshold is cheaper
   than the best-F1 threshold once a missed fraud costs more than
@@ -238,18 +227,14 @@ mapped through the same calibration, so alerts are unchanged). The page
 starts from three example patterns (class medians from the training
 set, plus their synthetic midpoint; no individual dataset row is
 included) and lets you edit the amount, hour and anonymised
-`V1` to `V28` values. Measured preset scores: legitimate median
+`V1` to `V28` values. Preset scores: legitimate median
 0.000468 (no alert), halfway mix 0.759995 (alert), fraud median
 0.999814 (alert). Nothing submitted is stored.
 
-The honest limit is the feature space: the demo scores patterns in
-this dataset's anonymised PCA components, and there is no way to turn
-a real bank transaction into them, so it demonstrates the trained
-model rather than checking real transactions. The score is
-Platt-calibrated on out-of-fold training scores, which improves
-what the number means without fixing the old anonymised data.
-Design, model provenance and limits are in
-[docs/demo.md](docs/demo.md).
+It scores patterns in this dataset's anonymised PCA components.
+There is no way to turn a real bank transaction into those, so this
+demonstrates the trained model rather than checking real transactions.
+Details: [docs/demo.md](docs/demo.md).
 
 Run it locally:
 
@@ -279,17 +264,13 @@ python -m src.cost_analysis
 python -m src.strengthening
 ```
 
-`python -m src.models` runs the full cross-validation. The random
-forest folds are the slow part, so expect several minutes. It writes
-the measured summary to `reports/model_cv_summary.json` and the
-fitted selected model to `models/` (gitignored).
-`python -m src.evaluate` recomputes the selected model's out-of-fold
-probabilities, refits it, and writes
-`reports/evaluation_summary.json` plus the evaluation figures; expect
-a few minutes.
+`src.models` is the slow step (random forest folds, several minutes).
+`src.evaluate` takes a few minutes and writes the evaluation figures.
+Outputs land in `reports/`, and the fitted model in `models/`
+(gitignored).
 
 `python -m src.cost_analysis` needs no download: it prices the
-measured thresholds from `reports/evaluation_summary.json` and
+thresholds from `reports/evaluation_summary.json` and
 writes `reports/cost_analysis_summary.json`.
 `python -m src.strengthening` reruns nested tuning, calibration,
 seed stability, alert budgets and drift sensitivity into
